@@ -10,5 +10,6 @@ public class Recebedor {
     // Atributos
     private Long id;
     private String nome;
+    private String documento;
 
 }

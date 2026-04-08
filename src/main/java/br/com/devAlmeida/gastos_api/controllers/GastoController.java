@@ -1,10 +1,9 @@
 package br.com.devAlmeida.gastos_api.controllers;
 
+import br.com.devAlmeida.gastos_api.dtos.GastoRequestDTO;
 import br.com.devAlmeida.gastos_api.entities.Gasto;
 import br.com.devAlmeida.gastos_api.repositories.GastoRepository;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -26,6 +25,14 @@ public class GastoController {
 
         //retornar os dados da consulta
         return repo.consultar();
+    }
+
+    @PostMapping
+    public void post(@RequestBody GastoRequestDTO dto) throws Exception {
+        var repository = new GastoRepository();
+
+        // Convertendo o DTO para a Entity Gasto antes de mandar para o banco
+        repository.cadastrar(dto);
     }
 
 }

@@ -1,25 +1,38 @@
--- Primeiro, limpamos as tabelas se elas já existirem (útil para testes)
-DROP TABLE IF EXISTS tb_gasto;
-DROP TABLE IF EXISTS tb_recebedor;
+-- 1. Limpeza total para garantir consistência
+DROP TABLE IF EXISTS tb_gasto CASCADE;
+DROP TABLE IF EXISTS tb_recebedor CASCADE;
+DROP TABLE IF EXISTS tb_usuario CASCADE;
 
+-- 2. Tabela de Usuários (Quem gasta)
+CREATE TABLE tb_usuario (
+                            id SERIAL PRIMARY KEY,
+                            nome VARCHAR(100) NOT NULL,
+                            email VARCHAR(100) UNIQUE NOT NULL
+);
 
--- Tabela independente tb_recebedor
+-- 3. Tabela de Recebedores (Para quem pagamos)
 CREATE TABLE tb_recebedor (
-                              id BIGSERIAL PRIMARY KEY, -- O BIGSERIAL equivale ao Long com auto-incremento
-                              nome VARCHAR(100) NOT NULL
+                              id SERIAL PRIMARY KEY,
+                              nome VARCHAR(150) NOT NULL,
+                              documento VARCHAR(14) UNIQUE NOT NULL
 );
 
-
--- Tabela que depende do recebedor tb_gasto
+-- 4. Tabela de Gastos (O elo entre Usuário e Recebedor)
 CREATE TABLE tb_gasto (
-                          id BIGSERIAL PRIMARY KEY,
-                          data_hora TIMESTAMP NOT NULL, -- Para o LocalDateTime
-                          valor DECIMAL(10, 2) NOT NULL, -- Precisão financeira
+                          id SERIAL PRIMARY KEY,
+                          valor DECIMAL(10,2) NOT NULL,
                           descricao TEXT,
-                          recebedor_id BIGINT NOT NULL, -- O "elo" com o Recebedor
+                          data_hora TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                          usuario_id INTEGER NOT NULL,
+                          recebedor_id INTEGER NOT NULL,
 
-    -- Definindo a Chave Estrangeira (Constraint) -> -- A "ponte" entre as duas tabelas
+    -- Chaves Estrangeiras
+                          CONSTRAINT fk_gasto_usuario
+                              FOREIGN KEY (usuario_id) REFERENCES tb_usuario(id) ON DELETE CASCADE,
                           CONSTRAINT fk_gasto_recebedor
-                              FOREIGN KEY (recebedor_id)
-                                  REFERENCES tb_recebedor (id)
+                              FOREIGN KEY (recebedor_id) REFERENCES tb_recebedor(id) ON DELETE CASCADE
 );
+
+-- 5. Inserindo dados iniciais para teste
+INSERT INTO tb_usuario (nome, email) VALUES ('Allison', 'allison@email.com');
+INSERT INTO tb_usuario (nome, email) VALUES ('Esposa', 'esposa@email.com');

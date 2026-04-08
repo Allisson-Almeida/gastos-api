@@ -5,14 +5,12 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 
-@Setter
-@Getter
+@Getter @Setter
 public class Gasto {
-
-    // Atributos
     private Long id;
-    private LocalDateTime data;
     private Double valor;
     private String descricao;
-    private Recebedor recebedor;
+    private LocalDateTime dataHora;
+    private Usuario usuario;    // Relacionamento com Usuário
+    private Recebedor recebedor; // Relacionamento com Recebedor
 }
